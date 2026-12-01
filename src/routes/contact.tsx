@@ -1,0 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { InfoPage } from '@/components/info-page'
+export const Route = createFileRoute('/contact')({ head: () => ({ meta: [{ title: 'Contact · SpeakMate AI' }, { name: 'description', content: 'Contact information for the SpeakMate AI prototype.' }] }), component: Contact })
+function Contact() { return <InfoPage title="Let's keep the conversation going." intro="Questions about the SpeakMate experience? This page is reserved for the product team's future contact details." sections={[{ title: 'Contact details coming soon', text: 'An official support address has not been configured yet. No messages or contact forms are collected by this prototype.' }, { title: 'Explore before you ask', text: 'The home page FAQ explains what is available in this preview. You can explore the demo workspace without creating an account.' }]} /> }

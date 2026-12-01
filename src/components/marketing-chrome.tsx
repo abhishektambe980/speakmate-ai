@@ -1,0 +1,15 @@
+import { useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, Menu, MessageCircle, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+
+export function Brand() {
+  return <Link to="/" className="inline-flex items-center gap-2.5 font-serif text-xl font-extrabold tracking-tight"><span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground"><MessageCircle className="size-5" strokeWidth={2.3} /></span>SpeakMate<span className="-ml-1 text-primary">AI</span></Link>
+}
+export function MarketingHeader() {
+  const [open, setOpen] = useState(false)
+  return <header className="relative z-30 border-b border-border/70 bg-background/95"><div className="mx-auto flex h-21 max-w-7xl items-center justify-between px-6 lg:px-10"><Brand /><nav aria-label="Main navigation" className="hidden items-center gap-9 text-sm font-medium md:flex"><a href="/#features" className="hover:text-primary">Features</a><a href="/#how-it-works" className="hover:text-primary">How it Works</a><a href="/#pricing" className="hover:text-primary">Pricing</a></nav><div className="hidden items-center gap-6 md:flex"><Link to="/login" className="text-sm font-semibold hover:text-primary">Log in</Link><Button asChild className="h-10 rounded-lg px-5"><Link to="/signup">Get Started <ArrowRight className="size-4" /></Link></Button></div><button className="flex size-11 items-center justify-center rounded-lg hover:bg-secondary md:hidden" onClick={() => setOpen(!open)} aria-label={open ? 'Close navigation' : 'Open navigation'} aria-expanded={open}>{open ? <X /> : <Menu />}</button></div>{open && <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full grid gap-1 border-b bg-background p-4 shadow-md md:hidden">{[['Features','features'],['How it Works','how-it-works'],['Pricing','pricing']].map(([label,id]) => <a key={id} className="rounded-lg p-3 hover:bg-secondary" href={`/#${id}`} onClick={() => setOpen(false)}>{label}</a>)}<Link className="p-3" to="/login">Log in</Link><Link className="rounded-lg bg-primary p-3 text-primary-foreground" to="/signup">Get Started</Link></nav>}</header>
+}
+export function MarketingFooter() {
+  return <footer className="border-t bg-card"><div className="mx-auto max-w-7xl px-6 py-12 lg:px-10"><div className="flex flex-col justify-between gap-8 md:flex-row"><div><Brand /><p className="mt-4 max-w-xs text-sm leading-6 text-muted-foreground">Learn English in your language.<br />Speak with confidence.</p></div><nav aria-label="Footer" className="flex flex-wrap items-start gap-x-8 gap-y-4 text-sm text-muted-foreground"><Link to="/about" className="hover:text-primary">About</Link><Link to="/contact" className="hover:text-primary">Contact</Link><Link to="/privacy" className="hover:text-primary">Privacy Policy</Link><Link to="/terms" className="hover:text-primary">Terms</Link></nav></div><div className="mt-10 flex flex-col justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row"><p>© 2026 SpeakMate AI. A little better, every day.</p><p>Frontend prototype · Made for learners in India</p></div></div></footer>
+}
