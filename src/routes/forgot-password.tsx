@@ -23,7 +23,7 @@ function ForgotPassword() {
     setMessage('')
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(String(form.get('email') ?? '').trim(), {
-        redirectTo: 'https://speakmate-ai-614nusvj.blinkpowered.com/reset-password',
+        redirectTo: `${window.location.origin}/reset-password`,
       })
       if (error) throw error
       setMessage('If an account exists for this email, you will receive a password reset link. Please check your inbox and spam folder.')
