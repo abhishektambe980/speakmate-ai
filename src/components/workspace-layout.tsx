@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
-import { supabase } from '@/lib/supabase'
+import { supabase, supabaseConfigured } from '@/lib/supabase'
 import { toast } from 'sonner'
 import { BookOpen, ChartNoAxesCombined, ChevronRight, House, Info, MessageCircle, Mic, Settings, Target, UserRound } from 'lucide-react'
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
@@ -48,13 +48,16 @@ export function WorkspaceLayout({ title, children }: { title: string; children: 
       const current = ++revision
       setStatus('checking')
       try {
+        if (!supabaseConfigured) throw new Error('Supabase is not configured.')
         const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Account check timed out.')), 10000))
         const { data: { session }, error: sessionError } = await Promise.race([supabase.auth.getSession(), timeout])
         if (!active || current !== revision) return
-        if (sessionError || !session) { void navigate({ to: '/login' }); return }
+        if (sessionError) throw sessionError
+        if (!session) { void navigate({ to: '/login' }); return }
         const { data: { user }, error } = await Promise.race([supabase.auth.getUser(), timeout])
         if (!active || current !== revision) return
-        if (error || !user) { void navigate({ to: '/login' }); return }
+        if (error) throw error
+        if (!user) { void navigate({ to: '/login' }); return }
         const { data: profile, error: profileError } = await Promise.race([supabase.from('profiles').select('onboarding_completed').eq('id', user.id).maybeSingle(), timeout])
         if (!active || current !== revision) return
         if (profileError) throw profileError

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, KeyRound } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { recoveryKey, supabase } from '@/lib/supabase'
 import { AuthField, AuthLayout, AuthNotice } from '@/components/auth-layout'
 import { Button } from '@/components/ui/button'
 
@@ -28,9 +28,11 @@ function ResetPassword() {
     const query = new URLSearchParams(window.location.search)
     const linkError = hash.get('error_description') || query.get('error_description')
       || hash.get('error') || query.get('error')
-    function applySession(session: { expires_at?: number } | null) {
+    let recoveryUser: string | null = null
+    try { recoveryUser = sessionStorage.getItem(recoveryKey) } catch { /* Storage may be unavailable. */ }
+    function applySession(session: { expires_at?: number; user: { id: string } } | null) {
       if (!active) return
-      const valid = !linkError && !!session && (!session.expires_at || session.expires_at * 1000 > Date.now())
+      const valid = !linkError && !!session && recoveryUser === session.user.id && (!session.expires_at || session.expires_at * 1000 > Date.now())
       setReady(valid)
       setChecking(false)
       setMessage(valid ? '' : linkError ? `${linkError} Please request a new reset link.` : expiredMessage)
@@ -38,6 +40,9 @@ function ResetPassword() {
     // Supabase initializes the session from the recovery URL; do not parse or store tokens here.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY' || event === 'INITIAL_SESSION' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
+        if (event === 'PASSWORD_RECOVERY') recoveryUser = session?.user.id ?? null
+        if (event === 'SIGNED_OUT') recoveryUser = null
+        if (!recoveryUser) { try { recoveryUser = sessionStorage.getItem(recoveryKey) } catch { /* Ignore unavailable storage. */ } }
         revision += 1
         applySession(session)
       }
@@ -86,6 +91,7 @@ function ResetPassword() {
         throw error
       }
       form.reset()
+      try { sessionStorage.removeItem(recoveryKey) } catch { /* Ignore unavailable storage. */ }
       setComplete(true)
       setMessage('Your password has been updated successfully.')
     } catch (error) {

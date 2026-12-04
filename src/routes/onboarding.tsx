@@ -26,15 +26,14 @@ function Onboarding() {
   const [answers, setAnswers] = useState(['', '', '', ''])
   useEffect(() => {
     let active = true
-    supabase.auth.getUser().then(({ data, error: authError }) => {
+    supabase.auth.getUser().then(async ({ data, error: authError }) => {
       if (!active) return
       if (authError || !data.user) { void navigate({ to: '/login' }); return }
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('native_language, english_level, learning_goal, daily_target').eq('id', data.user.id).maybeSingle()
+      if (!active) return
+      if (profileError) { setError(profileError.message); return }
+      if (profile) setAnswers(current => [profile.native_language || '', profile.english_level || '', profile.learning_goal || '', profile.daily_target || ''].map((saved, index) => current[index] || saved))
       setUserId(data.user.id)
-      void supabase.from('profiles').select('native_language, english_level, learning_goal, daily_target').eq('id', data.user.id).maybeSingle().then(({ data: profile, error: profileError }) => {
-        if (!active) return
-        if (profileError) { setError(profileError.message); return }
-        if (profile) setAnswers([profile.native_language || '', profile.english_level || '', profile.learning_goal || '', profile.daily_target || ''])
-      })
     }).catch(() => { if (active) setError('Unable to check your session. Please try again.') })
     return () => { active = false }
   }, [navigate])
