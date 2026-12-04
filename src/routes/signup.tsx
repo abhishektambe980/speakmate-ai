@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { supabase } from '@/lib/supabase'
+import { signInWithGoogle } from '@/lib/google-auth'
 import { ArrowRight, CircleUserRound } from 'lucide-react'
 import { AuthField, AuthLayout, AuthNotice } from '@/components/auth-layout'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,14 @@ function Signup() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const submitting = useRef(false)
+  async function googleSignIn() {
+    if (submitting.current || busy) return
+    submitting.current = true
+    setBusy(true)
+    setMessage('')
+    try { await signInWithGoogle() }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to start Google sign-in. Please try again.'); submitting.current = false; setBusy(false) }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitting.current) return
@@ -45,7 +54,7 @@ function Signup() {
     }
   }
   return <AuthLayout title="A confident new beginning." description="Make room for a little English practice, and a lot more possibility.">
-    <Button disabled variant="outline" className="h-11 w-full rounded-xl"><CircleUserRound className="size-4" /> Continue with Google · Not connected</Button>
+    <Button type="button" disabled={busy} onClick={() => void googleSignIn()} variant="outline" className="h-11 w-full rounded-xl"><CircleUserRound className="size-4" /> Continue with Google</Button>
     <div className="my-5 flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or use your email<span className="h-px flex-1 bg-border" /></div>
     <form onSubmit={submit} onChange={() => setMessage('')} className="space-y-4">
       <AuthField id="name" label="Full name" autoComplete="name" placeholder="Your full name" />

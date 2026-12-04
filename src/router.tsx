@@ -9,7 +9,8 @@ import { routeTree } from './routeTree.gen'
 export function createRouter() {
   return createTanStackRouter({
     routeTree,
-    defaultPreload: 'intent',
+    // Avoid the router's preload race while navigation is in progress.
+    defaultPreload: false,
     scrollRestoration: true,
   })
 }
