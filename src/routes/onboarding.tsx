@@ -44,7 +44,7 @@ function Onboarding() {
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser()
       if (authError || !user || user.id !== userId) throw authError || new Error('Please sign in again.')
-      const { error: saveError } = await supabase.from('profiles').upsert({ id: user.id, display_name: user.user_metadata.full_name || null, native_language: answers[0], english_level: answers[1], learning_goal: answers[2], daily_target: answers[3], onboarding_completed: true, updated_at: new Date().toISOString() })
+      const { error: saveError } = await supabase.from('profiles').upsert({ id: user.id, native_language: answers[0], english_level: answers[1], learning_goal: answers[2], daily_target: answers[3], onboarding_completed: true, updated_at: new Date().toISOString() })
       if (saveError) throw saveError
       await navigate({ to: '/dashboard' })
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to save preferences. Please try again.') }
